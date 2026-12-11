@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca - E.E. São Tomaz de Aquino</title>
+    <!-- Biblioteca para geração de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --secondary: #0f766e;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.92;
+            font-weight: 500;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            background: #ffffff;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        nav button {
+            flex: 1 1 auto;
+            padding: 12px 10px;
+            border: none;
+            background: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        nav button:hover {
+            background-color: #f8fafc;
+            color: var(--primary);
+        }
+
+        nav button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.2s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            font-size: 1.15rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        input[readonly] {
+            background-color: #f1f5f9;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-success { background-color: var(--secondary); color: white; }
+        .btn-warning { background-color: var(--warning); color: white; }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+        .list-item {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+            gap: 10px;
+        }
+
+        .list-item-info {
+            flex: 1 1 250px;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-ok { background: #dcfce7; color: #166534; }
+        .badge-pending { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+
+        .checkbox-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            height: 42px;
+        }
+
+        .checkbox-box input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .backup-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border);
+        }
+
+        /* Modal simples para edição/remanejamento */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .modal-backdrop.active { display: flex; }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            max-width: 450px;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal h3 { margin-bottom: 15px; color: var(--primary); }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; }
+
+        .search-result-card {
+            border-left: 4px solid var(--primary);
+            background: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border-top: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .search-result-card.pending { border-left-color: var(--danger); }
+        .search-result-card.returned { border-left-color: var(--secondary); }
+
+        .inline-return-box {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Escola Estadual São Tomaz de Aquino</h1>
+    <p>Aplicativo para Entrega de Livros do Ensino Médio</p>
+</header>
+
+<nav>
+    <button class="tab-btn active" onclick="openTab('tab-turmas', this)">1. Turmas e Alunos</button>
+    <button class="tab-btn" onclick="openTab('tab-livros', this)">2. Livros</button>
+    <button class="tab-btn" onclick="openTab('tab-entrega', this)">3. Entrega</button>
+    <button class="tab-btn" onclick="openTab('tab-devolucao', this)">4. Devolução</button>
+    <button class="tab-btn" onclick="openTab('tab-relatorios', this)">5. Relatórios PDF</button>
+    <button class="tab-btn" onclick="openTab('tab-pesquisa', this)">6. Pesquisa</button>
+</nav>
+
+<div class="container">
+
+    <!-- ABA 1: TURMAS E ALUNOS -->
+    <div id="tab-turmas" class="tab-content active">
+        <div class="card">
+            <h2>Gerenciar Turmas</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nomeTurma">Nome da Turma (ex: 1º Ano A, 2º Reg 1)</label>
+                    <input type="text" id="nomeTurma" placeholder="Digite o nome da turma...">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="adicionarTurma()">Criar Turma</button>
+
+            <div id="listaTurmas" style="margin-top: 20px;"></div>
+        </div>
+
+        <div class="card">
+            <h2>Gerenciar Alunos por Turma</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="selectTurmaAluno">Selecione a Turma</label>
+                    <select id="selectTurmaAluno" onchange="renderAlunos()"></select>
+                </div>
+                <div class="form-group">
+                    <label for="nomeAluno">Nome Completo do Aluno</label>
+                    <input type="text" id="nomeAluno" placeholder="Digite o nome do aluno...">
+                </div>
+            </div>
+            <button class="btn btn-success" onclick="adicionarAluno()">Incluir Aluno na Turma</button>
+
+            <div id="listaAlunos" style="margin-top: 20px;"></div>
+        </div>
+
+        <div class="card">
+            <h2>Backup de Segurança dos Dados</h2>
+            <p style="font-size: 0.85rem; color: #475569;">Os dados ficam salvos neste navegador. Use os botões abaixo para salvar uma cópia de segurança ou transferir para outro aparelho.</p>
+            <div class="backup-bar">
+                <button class="btn btn-primary btn-sm" onclick="exportarDados()">Exportar Backup (.json)</button>
+                <label class="btn btn-warning btn-sm" style="margin:0; cursor:pointer;">
+                    Importar Backup (.json)
+                    <input type="file" accept=".json" onchange="importarDados(event)" style="display:none;">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 2: CADASTRO DE LIVROS -->
+    <div id="tab-livros" class="tab-content">
+        <div class="card">
+            <h2>Cadastro de Livros Didáticos</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nomeLivro">Nome do Livro</label>
+                    <input type="text" id="nomeLivro" placeholder="Ex: Matemática - Contexto e Aplicações">
+                </div>
+                <div class="form-group">
+                    <label for="editoraLivro">Nome da Editora</label>
+                    <input type="text" id="editoraLivro" placeholder="Ex: Ática, Moderna, FTD...">
+                </div>
+                <div class="form-group">
+                    <label for="anoLivro">Ano de Ensino</label>
+                    <select id="anoLivro">
+                        <option value="1° ano">1° ano</option>
+                        <option value="2° ano">2° ano</option>
+                        <option value="3° ano">3° ano</option>
+                        <option value="1° ao 3° ano">1° ao 3° ano</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="adicionarLivro()">Cadastrar Livro</button>
+
+            <div id="listaLivros" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- ABA 3: ENTREGA DE LIVROS -->
+    <div id="tab-entrega" class="tab-content">
+        <div class="card">
+            <h2>Registrar Entrega de Livro</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="entregaTurma">1. Selecione a Turma</label>
+                    <select id="entregaTurma" onchange="atualizarSelectAlunosEntrega()"></select>
+                </div>
+                <div class="form-group">
+                    <label for="entregaAluno">2. Selecione o Aluno</label>
+                    <select id="entregaAluno"></select>
+                </div>
+                <div class="form-group">
+                    <label for="entregaLivro">3. Selecione o Livro</label>
+                    <select id="entregaLivro"></select>
+                </div>
+                <div class="form-group">
+                    <label for="entregaNumero">4. Número do Livro (Tombamento/Código)</label>
+                    <input type="text" id="entregaNumero" placeholder="Ex: 045, 128-B...">
+                </div>
+                <div class="form-group">
+                    <label for="entregaData">5. Data de Entrega</label>
+                    <input type="date" id="entregaData">
+                </div>
+            </div>
+            <button class="btn btn-success" onclick="registrarEntrega()">Confirmar Entrega do Livro</button>
+        </div>
+
+        <div class="card">
+            <h2>Últimas Entregas Registradas</h2>
+            <div id="listaEntregasRecentes"></div>
+        </div>
+    </div>
+
+    <!-- ABA 4: DEVOLUÇÃO DE LIVROS -->
+    <div id="tab-devolucao" class="tab-content">
+        <div class="card">
+            <h2>Registrar Devolução de Livro</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="devTurma">1. Selecione a Turma</label>
+                    <select id="devTurma" onchange="atualizarLivrosDevolucao()"></select>
+                </div>
+                <div class="form-group">
+                    <label for="devLivro">2. Livro Entregue para a Turma</label>
+                    <select id="devLivro" onchange="atualizarAlunosDevolucao()"></select>
+                </div>
+                <div class="form-group">
+                    <label for="devAluno">3. Selecione o Aluno</label>
+                    <select id="devAluno" onchange="mostrarDadosDevolucaoAluno()"></select>
+                </div>
+                <div class="form-group">
+                    <label for="devNumeroLivro">Número do Livro Recebido</label>
+                    <input type="text" id="devNumeroLivro" readonly placeholder="Selecione o aluno...">
+                </div>
+                <div class="form-group">
+                    <label>Status de Devolução</label>
+                    <div class="checkbox-box">
+                        <input type="checkbox" id="devCheck" onchange="toggleDataDevolucao()">
+                        <label for="devCheck" style="margin:0; cursor:pointer;">Livro Devolvido</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="devData">Data da Devolução</label>
+                    <input type="date" id="devData">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="salvarDevolucao()">Salvar Devolução</button>
+        </div>
+    </div>
+
+    <!-- ABA 5: RELATÓRIOS PDF -->
+    <div id="tab-relatorios" class="tab-content">
+        <div class="card">
+            <h2>Gerar Relatórios em PDF</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="relTurma">Selecione a Turma</label>
+                    <select id="relTurma" onchange="atualizarLivrosRelatorio()"></select>
+                </div>
+                <div class="form-group">
+                    <label for="relLivro">Selecione o Livro</label>
+                    <select id="relLivro"></select>
+                </div>
+                <div class="form-group">
+                    <label for="relTipo">Escolha o Relatório</label>
+                    <select id="relTipo">
+                        <option value="todos">Todos os 3 Relatórios (PDF Único)</option>
+                        <option value="1">1º Relatório: Todos os alunos da turma</option>
+                        <option value="2">2º Relatório: Apenas alunos que DEVOLVERAM</option>
+                        <option value="3">3º Relatório: Apenas alunos que NÃO DEVOLVERAM</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-danger" onclick="gerarPDF()">Gerar e Baixar PDF</button>
+        </div>
+    </div>
+
+    <!-- ABA 6: PESQUISA -->
+    <div id="tab-pesquisa" class="tab-content">
+        <div class="card">
+            <h2>Pesquisa Geral de Livros e Alunos</h2>
+            <p style="font-size: 0.85rem; color: #475569; margin-bottom: 15px;">Digite em qualquer campo abaixo para filtrar os registros em tempo real:</p>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="pesqAluno">Nome do Aluno</label>
+                    <input type="text" id="pesqAluno" oninput="executarPesquisa()" placeholder="Escreva o nome do aluno...">
+                </div>
+                <div class="form-group">
+                    <label for="pesqLivro">Nome do Livro</label>
+                    <input type="text" id="pesqLivro" oninput="executarPesquisa()" placeholder="Escreva o nome do livro...">
+                </div>
+                <div class="form-group">
+                    <label for="pesqNumero">Número do Livro</label>
+                    <input type="text" id="pesqNumero" oninput="executarPesquisa()" placeholder="Escreva o número do livro...">
+                </div>
+                <div class="form-group">
+                    <label for="pesqTurma">Turma</label>
+                    <input type="text" id="pesqTurma" oninput="executarPesquisa()" placeholder="Escreva o nome da turma...">
+                </div>
+            </div>
+        </div>
+
+        <div id="resultadosPesquisa"></div>
+    </div>
+
+</div>
+
+<!-- MODAL DE EDIÇÃO -->
+<div id="modalEdit" class="modal-backdrop">
+    <div class="modal">
+        <h3 id="modalTitle">Editar</h3>
+        <div id="modalBody"></div>
+        <div class="modal-footer">
+            <button class="btn" style="background:#cbd5e1;" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" id="modalSaveBtn">Salvar Alterações</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // BANCO DE DADOS LOCAL (LOCALSTORAGE)
+    // ==========================================
+    const STORAGE_KEY = 'biblioteca_sao_tomaz_aquino_v1';
+
+    let db = {
+        turmas: [],   // { id, nome }
+        alunos: [],   // { id, nome, turmaId }
+        livros: [],   // { id, nome, editora, ano }
+        entregas: []  // { id, alunoId, livroId, numeroLivro, dataEntrega, devolvido, dataDevolucao }
+    };
+
+    function carregarDados() {
+        const salvo = localStorage.getItem(STORAGE_KEY);
+        if (salvo) {
+            try {
+                db = JSON.parse(salvo);
+            } catch (e) {
+                console.error("Erro ao carregar dados:", e);
+            }
+        }
+    }
+
+    function salvarDados() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        atualizarTudo();
+    }
+
+    function gerarId() {
+        return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+    }
+
+    function ordenarAlfabetico(lista, campo = 'nome') {
+        return [...lista].sort((a, b) => a[campo].localeCompare(b[campo], 'pt-BR', { sensitivity: 'base' }));
+    }
+
+    function formatarDataBR(dataISO) {
+        if (!dataISO) return '-';
+        const [ano, mes, dia] = dataISO.split('-');
+        return `${dia}/${mes}/${ano}`;
+    }
+
+    function hojeISO() {
+        return new Date().toISOString().split('T')[0];
+    }
+
+    // ==========================================
+    // NAVEGAÇÃO ENTRE ABAS
+    // ==========================================
+    function openTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+
+        if (tabId === 'tab-entrega') {
+            atualizarSelectsEntrega();
+            renderEntregasRecentes();
+        } else if (tabId === 'tab-devolucao') {
+            atualizarSelectsDevolucao();
+        } else if (tabId === 'tab-relatorios') {
+            atualizarSelectsRelatorio();
+        } else if (tabId === 'tab-pesquisa') {
+            executarPesquisa();
+        }
+    }
+
+    // ==========================================
+    // 1. TURMAS E ALUNOS
+    // ==========================================
+    function adicionarTurma() {
+        const input = document.getElementById('nomeTurma');
+        const nome = input.value.trim();
+        if (!nome) return alert('Digite o nome da turma.');
+
+        if (db.turmas.some(t => t.nome.toLowerCase() === nome.toLowerCase())) {
+            return alert('Já existe uma turma com esse nome.');
+        }
+
+        db.turmas.push({ id: gerarId(), nome });
+        input.value = '';
+        salvarDados();
+    }
+
+    function editarTurma(id) {
+        const turma = db.turmas.find(t => t.id === id);
+        if (!turma) return;
+
+        abrirModal('Editar Turma', `
+            <div class="form-group">
+                <label>Novo nome da turma:</label>
+                <input type="text" id="editTurmaNome" value="${turma.nome}">
+            </div>
+        `, () => {
+            const novoNome = document.getElementById('editTurmaNome').value.trim();
+            if (!novoNome) return alert('O nome não pode ficar vazio.');
+            turma.nome = novoNome;
+            fecharModal();
+            salvarDados();
+        });
+    }
+
+    function excluirTurma(id) {
+        const qtdAlunos = db.alunos.filter(a => a.turmaId === id).length;
+        const msg = qtdAlunos > 0
+            ? `Esta turma possui ${qtdAlunos} aluno(s). Excluir a turma também excluirá os alunos e registros vinculados. Continuar?`
+            : 'Deseja realmente excluir esta turma?';
+
+        if (!confirm(msg)) return;
+
+        const alunosIds = db.alunos.filter(a => a.turmaId === id).map(a => a.id);
+        db.entregas = db.entregas.filter(e => !alunosIds.includes(e.alunoId));
+        db.alunos = db.alunos.filter(a => a.turmaId !== id);
+        db.turmas = db.turmas.filter(t => t.id !== id);
+        salvarDados();
+    }
+
+    function renderTurmas() {
+        const container = document.getElementById('listaTurmas');
+        const turmasOrd = ordenarAlfabetico(db.turmas);
+
+        if (turmasOrd.length === 0) {
+            container.innerHTML = '<div class="empty-msg">Nenhuma turma cadastrada.</div>';
+        } else {
+            container.innerHTML = turmasOrd.map(t => {
+                const count = db.alunos.filter(a => a.turmaId === t.id).length;
+                return `
+                    <div class="list-item">
+                        <div class="list-item-info">
+                            <strong>${t.nome}</strong> <span class="badge badge-info">${count} aluno(s)</span>
+                        </div>
+                        <div class="list-item-actions">
+                            <button class="btn btn-warning btn-sm" onclick="editarTurma('${t.id}')">Modificar</button>
+                            <button class="btn btn-danger btn-sm" onclick="excluirTurma('${t.id}')">Excluir</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Atualiza select de turmas na seção de alunos
+        const select = document.getElementById('selectTurmaAluno');
+        const valAtual = select.value;
+        select.innerHTML = turmasOrd.length
+            ? turmasOrd.map(t => `<option value="${t.id}">${t.nome}</option>`).join('')
+            : '<option value="">Crie uma turma primeiro</option>';
+        if (turmasOrd.some(t => t.id === valAtual)) select.value = valAtual;
+
+        renderAlunos();
+    }
+
+    function adicionarAluno() {
+        const turmaId = document.getElementById('selectTurmaAluno').value;
+        const input = document.getElementById('nomeAluno');
+        const nome = input.value.trim();
+
+        if (!turmaId) return alert('Selecione ou crie uma turma primeiro.');
+        if (!nome) return alert('Digite o nome do aluno.');
+
+        db.alunos.push({ id: gerarId(), nome, turmaId });
+        input.value = '';
+        salvarDados();
+    }
+
+    function editarAluno(id) {
+        const aluno = db.alunos.find(a => a.id === id);
+        if (!aluno) return;
+        const turmasOrd = ordenarAlfabetico(db.turmas);
+
+        abrirModal('Editar / Remanejar Aluno', `
+            <div class="form-group" style="margin-bottom:12px;">
+                <label>Nome do Aluno:</label>
+                <input type="text" id="editAlunoNome" value="${aluno.nome}">
+            </div>
+            <div class="form-group">
+                <label>Turma (Remanejamento):</label>
+                <select id="editAlunoTurma">
+                    ${turmasOrd.map(t => `<option value="${t.id}" ${t.id === aluno.turmaId ? 'selected' : ''}>${t.nome}</option>`).join('')}
+                </select>
+                <small style="color:#475569; margin-top:4px;">Ao mudar a turma, todos os livros entregues e devolvidos acompanham o aluno automaticamente.</small>
+            </div>
+        `, () => {
+            const novoNome = document.getElementById('editAlunoNome').value.trim();
+            const novaTurma = document.getElementById('editAlunoTurma').value;
+            if (!novoNome) return alert('Digite o nome do aluno.');
+
+            aluno.nome = novoNome;
+            aluno.turmaId = novaTurma;
+            fecharModal();
+            salvarDados();
+        });
+    }
+
+    function excluirAluno(id) {
+        if (!confirm('Deseja realmente excluir este aluno e seu histórico de livros?')) return;
+        db.entregas = db.entregas.filter(e => e.alunoId !== id);
+        db.alunos = db.alunos.filter(a => a.id !== id);
+        salvarDados();
+    }
+
+    function renderAlunos() {
+        const turmaId = document.getElementById('selectTurmaAluno').value;
+        const container = document.getElementById('listaAlunos');
+
+        if (!turmaId) {
+            container.innerHTML = '';
+            return;
+        }
+
+        const alunosTurma = ordenarAlfabetico(db.alunos.filter(a => a.turmaId === turmaId));
+
+        if (alunosTurma.length === 0) {
+            container.innerHTML = '<div class="empty-msg">Nenhum aluno cadastrado nesta turma.</div>';
+            return;
+        }
+
+        container.innerHTML = alunosTurma.map((a, idx) => `
+            <div class="list-item">
+                <div class="list-item-info">
+                    <strong>${idx + 1}. ${a.nome}</strong>
+                </div>
+                <div class="list-item-actions">
+                    <button class="btn btn-warning btn-sm" onclick="editarAluno('${a.id}')">Editar / Mudar Turma</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirAluno('${a.id}')">Excluir</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // ==========================================
+    // 2. CADASTRO DE LIVROS
+    // ==========================================
+    function adicionarLivro() {
+        const nome = document.getElementById('nomeLivro').value.trim();
+        const editora = document.getElementById('editoraLivro').value.trim();
+        const ano = document.getElementById('anoLivro').value;
+
+        if (!nome) return alert('Digite o nome do livro.');
+        if (!editora) return alert('Digite o nome da editora.');
+
+        db.livros.push({ id: gerarId(), nome, editora, ano });
+        document.getElementById('nomeLivro').value = '';
+        document.getElementById('editoraLivro').value = '';
+        salvarDados();
+    }
+
+    function editarLivro(id) {
+        const livro = db.livros.find(l => l.id === id);
+        if (!livro) return;
+
+        abrirModal('Editar Livro', `
+            <div class="form-group" style="margin-bottom:10px;">
+                <label>Nome do Livro:</label>
+                <input type="text" id="editLivroNome" value="${livro.nome}">
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+                <label>Editora:</label>
+                <input type="text" id="editLivroEditora" value="${livro.editora}">
+            </div>
+            <div class="form-group">
+                <label>Ano de Ensino:</label>
+                <select id="editLivroAno">
+                    <option value="1° ano" ${livro.ano === '1° ano' ? 'selected' : ''}>1° ano</option>
+                    <option value="2° ano" ${livro.ano === '2° ano' ? 'selected' : ''}>2° ano</option>
+                    <option value="3° ano" ${livro.ano === '3° ano' ? 'selected' : ''}>3° ano</option>
+                    <option value="1° ao 3° ano" ${livro.ano === '1° ao 3° ano' ? 'selected' : ''}>1° ao 3° ano</option>
+                </select>
+            </div>
+        `, () => {
+            const nome = document.getElementById('editLivroNome').value.trim();
+            const editora = document.getElementById('editLivroEditora').value.trim();
+            const ano = document.getElementById('editLivroAno').value;
+            if (!nome || !editora) return alert('Preencha todos os campos.');
+
+            livro.nome = nome;
+            livro.editora = editora;
+            livro.ano = ano;
+            fecharModal();
+            salvarDados();
+        });
+    }
+
+    function excluirLivro(id) {
+        if (!confirm('Excluir este livro também removerá os registros de entrega dele. Continuar?')) return;
+        db.entregas = db.entregas.filter(e => e.livroId !== id);
+        db.livros = db.livros.filter(l => l.id !== id);
+        salvarDados();
+    }
+
+    function renderLivros() {
+        const container = document.getElementById('listaLivros');
+        const livrosOrd = ordenarAlfabetico(db.livros);
+
+        if (livrosOrd.length === 0) {
+            container.innerHTML = '<div class="empty-msg">Nenhum livro cadastrado.</div>';
+            return;
+        }
+
+        container.innerHTML = livrosOrd.map(l => `
+            <div class="list-item">
+                <div class="list-item-info">
+                    <strong>${l.nome}</strong><br>
+                    <small style="color:#475569;">Editora: ${l.editora} | Série: <span class="badge badge-info">${l.ano}</span></small>
+                </div>
+                <div class="list-item-actions">
+                    <button class="btn btn-warning btn-sm" onclick="editarLivro('${l.id}')">Modificar</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirLivro('${l.id}')">Excluir</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // ==========================================
+    // 3. ENTREGA DE LIVROS
+    // ==========================================
+    function atualizarSelectsEntrega() {
+        const turmasOrd = ordenarAlfabetico(db.turmas);
+        const selTurma = document.getElementById('entregaTurma');
+        const turmaAtual = selTurma.value;
+
+        selTurma.innerHTML = turmasOrd.length
+            ? turmasOrd.map(t => `<option value="${t.id}">${t.nome}</option>`).join('')
+            : '<option value="">Nenhuma turma cadastrada</option>';
+        if (turmasOrd.some(t => t.id === turmaAtual)) selTurma.value = turmaAtual;
+
+        const livrosOrd = ordenarAlfabetico(db.livros);
+        const selLivro = document.getElementById('entregaLivro');
+        const livroAtual = selLivro.value;
+
+        selLivro.innerHTML = livrosOrd.length
+            ? livrosOrd.map(l => `<option value="${l.id}">${l.nome} (${l.ano})</option>`).join('')
+            : '<option value="">Nenhum livro cadastrado</option>';
+        if (livrosOrd.some(l => l.id === livroAtual)) selLivro.value = livroAtual;
+
+        if (!document.getElementById('entregaData').value) {
+            document.getElementById('entregaData').value = hojeISO();
+        }
+
+        atualizarSelectAlunosEntrega();
+    }
+
+    function atualizarSelectAlunosEntrega() {
+        const turmaId = document.getElementById('entregaTurma').value;
+        const selAluno = document.getElementById('entregaAluno');
+        const alunosTurma = ordenarAlfabetico(db.alunos.filter(a => a.turmaId === turmaId));
+
+        selAluno.innerHTML = alunosTurma.length
+            ? alunosTurma.map(a => `<option value="${a.id}">${a.nome}</option>`).join('')
+            : '<option value="">Nenhum aluno nesta turma</option>';
+    }
+
+    function registrarEntrega() {
+        const turmaId = document.getElementById('entregaTurma').value;
+        const alunoId = document.getElementById('entregaAluno').value;
+        const livroId = document.getElementById('entregaLivro').value;
+        const numeroLivro = document.getElementById('entregaNumero').value.trim();
+        const dataEntrega = document.getElementById('entregaData').value;
+
+        if (!turmaId || !alunoId) return alert('Selecione a turma e o aluno.');
+        if (!livroId) return alert('Selecione o livro.');
+        if (!numeroLivro) return alert('Informe o número do livro.');
+        if (!dataEntrega) return alert('Selecione a data de entrega.');
+
+        db.entregas.push({
+            id: gerarId(),
+            alunoId,
+            livroId,
+            numeroLivro,
+            dataEntrega,
+            devolvido: false,
+            dataDevolucao: ''
+        });
+
+        document.getElementById('entregaNumero').value = '';
+        salvarDados();
+        renderEntregasRecentes();
+        alert('Entrega registrada com sucesso!');
+    }
+
+    function excluirEntrega(id) {
+        if (!confirm('Deseja cancelar/excluir este registro de entrega?')) return;
+        db.entregas = db.entregas.filter(e => e.id !== id);
+        salvarDados();
+        renderEntregasRecentes();
+    }
+
+    function renderEntregasRecentes() {
+        const container = document.getElementById('listaEntregasRecentes');
+        const recentes = [...db.entregas].reverse().slice(0, 15);
+
+        if (recentes.length === 0) {
+            container.innerHTML = '<div class="empty-msg">Nenhuma entrega registrada ainda.</div>';
+            return;
+        }
+
+        container.innerHTML = recentes.map(e => {
+            const aluno = db.alunos.find(a => a.id === e.alunoId);
+            const turma = aluno ? db.turmas.find(t => t.id === aluno.turmaId) : null;
+            const livro = db.livros.find(l => l.id === e.livroId);
+
+            return `
+                <div class="list-item">
+                    <div class="list-item-info">
+                        <strong>${aluno ? aluno.nome : 'Aluno removido'}</strong> (${turma ? turma.nome : '-'})<br>
+                        <small>Livro: <strong>${livro ? livro.nome : '-'}</strong> | Nº: <strong>${e.numeroLivro}</strong> | Entregue em: ${formatarDataBR(e.dataEntrega)}</small>
+                    </div>
+                    <div class="list-item-actions">
+                        <span class="badge ${e.devolvido ? 'badge-ok' : 'badge-pending'}">
+                            ${e.devolvido ? 'Devolvido em ' + formatarDataBR(e.dataDevolucao) : 'Pendente'}
+                        </span>
+                        <button class="btn btn-danger btn-sm" onclick="excluirEntrega('${e.id}')">Excluir</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ==========================================
+    // 4. DEVOLUÇÃO DE LIVROS
+    // ==========================================
+    function atualizarSelectsDevolucao() {
+        const turmasOrd = ordenarAlfabetico(db.turmas);
+        const selTurma = document.getElementById('devTurma');
+        const valAtual = selTurma.value;
+
+        selTurma.innerHTML = turmasOrd.length
+            ? turmasOrd.map(t => `<option value="${t.id}">${t.nome}</option>`).join('')
+            : '<option value="">Nenhuma turma</option>';
+        if (turmasOrd.some(t => t.id === valAtual)) selTurma.value = valAtual;
+
+        atualizarLivrosDevolucao();
+    }
+
+    function atualizarLivrosDevolucao() {
+        const turmaId = document.getElementById('devTurma').value;
+        const selLivro = document.getElementById('devLivro');
+
+        const alunosDaTurmaIds = db.alunos.filter(a => a.turmaId === turmaId).map(a => a.id);
+        const entregasDaTurma = db.entregas.filter(e => alunosDaTurmaIds.includes(e.alunoId));
+        const livrosIdsEntregues = [...new Set(entregasDaTurma.map(e => e.livroId))];
+
+        const livrosFiltrados = ordenarAlfabetico(db.livros.filter(l => livrosIdsEntregues.includes(l.id)));
+
+        selLivro.innerHTML = livrosFiltrados.length
+            ? livrosFiltrados.map(l => `<option value="${l.id}">${l.nome}</option>`).join('')
+            : '<option value="">Nenhum livro entregue nesta turma</option>';
+
+        atualizarAlunosDevolucao();
+    }
+
+    function atualizarAlunosDevolucao() {
+        const turmaId = document.getElementById('devTurma').value;
+        const livroId = document.getElementById('devLivro').value;
+        const selAluno = document.getElementById('devAluno');
+
+        const alunosDaTurma = ordenarAlfabetico(db.alunos.filter(a => a.turmaId === turmaId));
+        const opcoes = [];
+
+        alunosDaTurma.forEach(aluno => {
+            const entregasAluno = db.entregas.filter(e => e.alunoId === aluno.id && e.livroId === livroId);
+            entregasAluno.forEach(ent => {
+                const statusTxt = ent.devolvido ? ' [Devolvido]' : ' [Pendente]';
+                opcoes.push(`<option value="${ent.id}">${aluno.nome} (Livro Nº ${ent.numeroLivro})${statusTxt}</option>`);
+            });
+        });
+
+        selAluno.innerHTML = opcoes.length
+            ? opcoes.join('')
+            : '<option value="">Nenhum aluno recebeu este livro</option>';
+
+        mostrarDadosDevolucaoAluno();
+    }
+
+    function mostrarDadosDevolucaoAluno() {
+        const entregaId = document.getElementById('devAluno').value;
+        const entrega = db.entregas.find(e => e.id === entregaId);
+
+        const inputNum = document.getElementById('devNumeroLivro');
+        const checkDev = document.getElementById('devCheck');
+        const inputData = document.getElementById('devData');
+
+        if (!entrega) {
+            inputNum.value = '';
+            checkDev.checked = false;
+            inputData.value = '';
+            return;
+        }
+
+        inputNum.value = entrega.numeroLivro;
+        checkDev.checked = entrega.devolvido;
+        inputData.value = entrega.devolvido ? entrega.dataDevolucao : hojeISO();
+    }
+
+    function toggleDataDevolucao() {
+        const checkDev = document.getElementById('devCheck');
+        const inputData = document.getElementById('devData');
+        if (checkDev.checked && !inputData.value) {
+            inputData.value = hojeISO();
+        }
+    }
+
+    function salvarDevolucao() {
+        const entregaId = document.getElementById('devAluno').value;
+        const entrega = db.entregas.find(e => e.id === entregaId);
+        if (!entrega) return alert('Selecione um registro válido.');
+
+        const devolvido = document.getElementById('devCheck').checked;
+        const dataDev = document.getElementById('devData').value;
+
+        if (devolvido && !dataDev) {
+            return alert('Selecione a data da devolução.');
+        }
+
+        entrega.devolvido = devolvido;
+        entrega.dataDevolucao = devolvido ? dataDev : '';
+
+        salvarDados();
+        atualizarAlunosDevolucao();
+        alert('Status de devolução atualizado com sucesso!');
+    }
+
+    // ==========================================
+    // 5. RELATÓRIOS EM PDF
+    // ==========================================
+    function atualizarSelectsRelatorio() {
+        const turmasOrd = ordenarAlfabetico(db.turmas);
+        const selTurma = document.getElementById('relTurma');
+        const valAtual = selTurma.value;
+
+        selTurma.innerHTML = turmasOrd.length
+            ? turmasOrd.map(t => `<option value="${t.id}">${t.nome}</option>`).join('')
+            : '<option value="">Nenhuma turma</option>';
+        if (turmasOrd.some(t => t.id === valAtual)) selTurma.value = valAtual;
+
+        atualizarLivrosRelatorio();
+    }
+
+    function atualizarLivrosRelatorio() {
+        const turmaId = document.getElementById('relTurma').value;
+        const selLivro = document.getElementById('relLivro');
+
+        const alunosIds = db.alunos.filter(a => a.turmaId === turmaId).map(a => a.id);
+        const livrosIds = [...new Set(db.entregas.filter(e => alunosIds.includes(e.alunoId)).map(e => e.livroId))];
+        const livrosFiltrados = ordenarAlfabetico(db.livros.filter(l => livrosIds.includes(l.id)));
+
+        // Se nenhum livro foi entregue ainda, mostra todos os cadastrados
+        const listaFinal = livrosFiltrados.length ? livrosFiltrados : ordenarAlfabetico(db.livros);
+
+        selLivro.innerHTML = listaFinal.length
+            ? listaFinal.map(l => `<option value="${l.id}">${l.nome}</option>`).join('')
+            : '<option value="">Nenhum livro cadastrado</option>';
+    }
+
+    function gerarPDF() {
+        const turmaId = document.getElementById('relTurma').value;
+        const livroId = document.getElementById('relLivro').value;
+        const tipo = document.getElementById('relTipo').value;
+
+        const turma = db.turmas.find(t => t.id === turmaId);
+        const livro = db.livros.find(l => l.id === livroId);
+
+        if (!turma || !livro) return alert('Selecione uma turma e um livro.');
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        const alunosTurma = ordenarAlfabetico(db.alunos.filter(a => a.turmaId === turmaId));
+
+        // Monta registros combinando todos os alunos da turma com as entregas do livro selecionado
+        const registrosCompletos = [];
+        alunosTurma.forEach(aluno => {
+            const entregasAluno = db.entregas.filter(e => e.alunoId === aluno.id && e.livroId === livroId);
+            if (entregasAluno.length === 0) {
+                registrosCompletos.push({
+                    nome: aluno.nome,
+                    numeroLivro: '-',
+                    dataEntrega: 'Não recebeu',
+                    devolvido: null,
+                    statusTexto: 'Não recebeu o livro'
+                });
+            } else {
+                entregasAluno.forEach(ent => {
+                    registrosCompletos.push({
+                        nome: aluno.nome,
+                        numeroLivro: ent.numeroLivro,
+                        dataEntrega: formatarDataBR(ent.dataEntrega),
+                        devolvido: ent.devolvido,
+                        statusTexto: ent.devolvido
+                            ? `Devolvido em ${formatarDataBR(ent.dataDevolucao)}`
+                            : 'NÃO DEVOLVEU'
+                    });
+                });
+            }
+        });
+
+        function desenharCabecalho(tituloRelatorio, isFirstPage) {
+            if (!isFirstPage) doc.addPage();
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('ESCOLA ESTADUAL SÃO TOMAZ DE AQUINO', 105, 16, { align: 'center' });
+
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Aplicativo para Entrega de Livros do Ensino Médio', 105, 23, { align: 'center' });
+
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`Turma: ${turma.nome}   |   Livro: ${livro.nome}`, 14, 33);
+
+            doc.setFontSize(10);
+            doc.setTextColor(30, 58, 138);
+            doc.text(tituloRelatorio, 14, 40);
+            doc.setTextColor(0, 0, 0);
+        }
+
+        let paginaInicial = true;
+
+        // RELATÓRIO 1: Todos os alunos da turma
+        if (tipo === '1' || tipo === 'todos') {
+            desenharCabecalho('RELATÓRIO 1: TODOS OS ALUNOS DA TURMA', paginaInicial);
+            paginaInicial = false;
+
+            const linhas1 = registrosCompletos.map((r, i) => [
+                i + 1,
+                r.nome,
+                r.numeroLivro,
+                r.dataEntrega,
+                r.statusTexto
+            ]);
+
+            doc.autoTable({
+                startY: 44,
+                head: [['Nº', 'Nome do Aluno', 'Nº Livro', 'Data Recebimento', 'Situação / Devolução']],
+                body: linhas1,
+                styles: { fontSize: 9 },
+                headStyles: { fillColor: [30, 58, 138] }
+            });
+        }
+
+        // RELATÓRIO 2: Apenas alunos que devolveram
+        if (tipo === '2' || tipo === 'todos') {
+            desenharCabecalho('RELATÓRIO 2: ALUNOS QUE DEVOLVERAM O LIVRO', paginaInicial);
+            paginaInicial = false;
+
+            const devolveram = registrosCompletos.filter(r => r.devolvido === true);
+            const linhas2 = devolveram.length
+                ? devolveram.map((r, i) => [i + 1, r.nome, r.numeroLivro, r.dataEntrega, r.statusTexto])
+                : [['-', 'Nenhum aluno devolveu este livro até o momento.', '-', '-', '-']];
+
+            doc.autoTable({
+                startY: 44,
+                head: [['Nº', 'Nome do Aluno', 'Nº Livro', 'Data Recebimento', 'Data de Devolução']],
+                body: linhas2,
+                styles: { fontSize: 9 },
+                headStyles: { fillColor: [15, 118, 110] }
+            });
+        }
+
+        // RELATÓRIO 3: Apenas alunos que NÃO devolveram
+        if (tipo === '3' || tipo === 'todos') {
+            desenharCabecalho('RELATÓRIO 3: ALUNOS QUE NÃO DEVOLVERAM O LIVRO (PENDENTES)', paginaInicial);
+            paginaInicial = false;
+
+            const naoDevolveram = registrosCompletos.filter(r => r.devolvido === false);
+            const linhas3 = naoDevolveram.length
+                ? naoDevolveram.map((r, i) => [i + 1, r.nome, r.numeroLivro, r.dataEntrega, 'NÃO DEVOLVEU'])
+                : [['-', 'Todos os alunos que receberam este livro já devolveram.', '-', '-', '-']];
+
+            doc.autoTable({
+                startY: 44,
+                head: [['Nº', 'Nome do Aluno', 'Nº Livro', 'Data Recebimento', 'Situação']],
+                body: linhas3,
+                styles: { fontSize: 9 },
+                headStyles: { fillColor: [185, 28, 28] }
+            });
+        }
+
+        const nomeArquivo = `Relatorio_${turma.nome.replace(/\s+/g, '_')}_${livro.nome.replace(/\s+/g, '_')}.pdf`;
+        doc.save(nomeArquivo);
+    }
+
+    // ==========================================
+    // 6. PESQUISA INTELIGENTE E DEVOLUÇÃO DIRETA
+    // ==========================================
+    function executarPesquisa() {
+        const qAluno = document.getElementById('pesqAluno').value.trim().toLowerCase();
+        const qLivro = document.getElementById('pesqLivro').value.trim().toLowerCase();
+        const qNumero = document.getElementById('pesqNumero').value.trim().toLowerCase();
+        const qTurma = document.getElementById('pesqTurma').value.trim().toLowerCase();
+
+        const container = document.getElementById('resultadosPesquisa');
+
+        if (!qAluno && !qLivro && !qNumero && !qTurma) {
+            container.innerHTML = '<div class="card empty-msg">Digite em pelo menos um dos campos acima para pesquisar.</div>';
+            return;
+        }
+
+        const resultados = db.entregas.filter(ent => {
+            const aluno = db.alunos.find(a => a.id === ent.alunoId);
+            const turma = aluno ? db.turmas.find(t => t.id === aluno.turmaId) : null;
+            const livro = db.livros.find(l => l.id === ent.livroId);
+
+            const nomeAluno = aluno ? aluno.nome.toLowerCase() : '';
+            const nomeLivro = livro ? livro.nome.toLowerCase() : '';
+            const numLivro = ent.numeroLivro.toLowerCase();
+            const nomeTurma = turma ? turma.nome.toLowerCase() : '';
+
+            return (!qAluno || nomeAluno.includes(qAluno)) &&
+                   (!qLivro || nomeLivro.includes(qLivro)) &&
+                   (!qNumero || numLivro.includes(qNumero)) &&
+                   (!qTurma || nomeTurma.includes(qTurma));
+        });
+
+        if (resultados.length === 0) {
+            container.innerHTML = '<div class="card empty-msg">Nenhum registro encontrado para essa pesquisa.</div>';
+            return;
+        }
+
+        container.innerHTML = resultados.map(ent => {
+            const aluno = db.alunos.find(a => a.id === ent.alunoId);
+            const turma = aluno ? db.turmas.find(t => t.id === aluno.turmaId) : null;
+            const livro = db.livros.find(l => l.id === ent.livroId);
+
+            return `
+                <div class="search-result-card ${ent.devolvido ? 'returned' : 'pending'}">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <strong style="font-size:1.05rem; color:var(--primary);">${aluno ? aluno.nome : 'Aluno removido'}</strong>
+                            <span class="badge badge-info" style="margin-left:6px;">Turma: ${turma ? turma.nome : '-'}</span>
+                        </div>
+                        <span class="badge ${ent.devolvido ? 'badge-ok' : 'badge-pending'}">
+                            ${ent.devolvido ? 'DEVOLVIDO' : 'PENDENTE DE DEVOLUÇÃO'}
+                        </span>
+                    </div>
+                    <div style="margin-top:8px; font-size:0.92rem; line-height:1.5;">
+                        <strong>Livro Recebido:</strong> ${livro ? livro.nome : '-'}<br>
+                        <strong>Número do Livro:</strong> ${ent.numeroLivro}<br>
+                        <strong>Data que Recebeu:</strong> ${formatarDataBR(ent.dataEntrega)}<br>
+                        ${ent.devolvido
+                            ? `<strong>Data da Devolução:</strong> <span style="color:#166534; font-weight:bold;">${formatarDataBR(ent.dataDevolucao)}</span>`
+                            : ''
+                        }
+                    </div>
+
+                    ${!ent.devolvido ? `
+                        <div class="inline-return-box">
+                            <div class="checkbox-box" style="height:38px;">
+                                <input type="checkbox" id="chk_pesq_${ent.id}">
+                                <label for="chk_pesq_${ent.id}" style="margin:0; cursor:pointer;">Marcar Devolução</label>
+                            </div>
+                            <div class="form-group">
+                                <label style="font-size:0.78rem;">Data da Devolução:</label>
+                                <input type="date" id="data_pesq_${ent.id}" value="${hojeISO()}" style="padding:7px;">
+                            </div>
+                            <button class="btn btn-success btn-sm" onclick="devolverPelaPesquisa('${ent.id}')">Confirmar Devolução</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function devolverPelaPesquisa(entregaId) {
+        const chk = document.getElementById(`chk_pesq_${entregaId}`);
+        const dataInput = document.getElementById(`data_pesq_${entregaId}`);
+
+        if (!chk.checked) {
+            return alert('Marque a caixa "Marcar Devolução" antes de confirmar.');
+        }
+        if (!dataInput.value) {
+            return alert('Selecione a data da devolução.');
+        }
+
+        const entrega = db.entregas.find(e => e.id === entregaId);
+        if (!entrega) return;
+
+        entrega.devolvido = true;
+        entrega.dataDevolucao = dataInput.value;
+
+        salvarDados();
+        executarPesquisa();
+        alert('Devolução registrada e sincronizada com a aba Devolução!');
+    }
+
+    // ==========================================
+    // MODAL E BACKUP
+    // ==========================================
+    function abrirModal(titulo, htmlBody, onSave) {
+        document.getElementById('modalTitle').innerText = titulo;
+        document.getElementById('modalBody').innerHTML = htmlBody;
+        document.getElementById('modalSaveBtn').onclick = onSave;
+        document.getElementById('modalEdit').classList.add('active');
+    }
+
+    function fecharModal() {
+        document.getElementById('modalEdit').classList.remove('active');
+    }
+
+    function exportarDados() {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Backup_Biblioteca_SaoTomaz_${hojeISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function importarDados(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (imported.turmas && imported.alunos && imported.livros && imported.entregas) {
+                    db = imported;
+                    salvarDados();
+                    alert('Backup restaurado com sucesso!');
+                } else {
+                    alert('Arquivo de backup inválido.');
+                }
+            } catch (err) {
+                alert('Erro ao ler o arquivo JSON.');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function atualizarTudo() {
+        renderTurmas();
+        renderLivros();
+        atualizarSelectsEntrega();
+        atualizarSelectsDevolucao();
+        atualizarSelectsRelatorio();
+    }
+
+    // Inicialização
+    carregarDados();
+    atualizarTudo();
+</script>
+
+</body>
+</html>
